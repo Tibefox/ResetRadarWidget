@@ -240,6 +240,32 @@ import SwiftUI
         check(QuotaMotion.curve.value(at: 0) == 0 && QuotaMotion.curve.value(at: 1) == 1, "animation endpoints")
         let easing = (0...18).map { QuotaMotion.curve.value(at: Double($0) / 18) }
         check(easing == easing.sorted() && easing[9] > 0.5, "smooth deceleration without overshoot")
+        // Exercise the rendered paths at both ring sizes, including animation frames.
+        for size in [89.5, 73.5] {
+            let rect = CGRect(x: 0, y: 0, width: size, height: size)
+            for (origin, span, center) in [(-152.0, 124.0, -90.0), (-9.0, 198.0, 90.0)] {
+                var arc = QuotaArc(start: origin, span: span, fraction: 0)
+                check(arc.path(in: rect).isEmpty, "empty quota has no filled arc")
+                for value in easing.dropFirst() {
+                    arc.animatableData = value
+                    let path = arc.path(in: rect)
+                    let radians = (center + span * value / 2) * Double.pi / 180
+                    var first: CGPoint?
+                    path.forEach { if case .move(let point) = $0 { first = point } }
+                    let end = path.currentPoint!
+                    let radius = size / 2
+                    check(
+                        abs(first!.x + end.x - size) < 0.001 && abs(first!.y - end.y) < 0.001
+                            && abs(end.x - radius * (1 + cos(radians))) < 0.001
+                            && abs(end.y - radius * (1 + sin(radians))) < 0.001,
+                        "split arc stays centered and proportional, \(span)° at \(value)")
+                }
+            }
+            let half = QuotaArc(start: -90, span: 360, fraction: 0.5).path(in: rect)
+            check(
+                abs(half.boundingRect.minX - size / 2) < 0.001 && abs(half.boundingRect.maxX - size) < 0.001,
+                "weekly-only ring still starts at twelve")
+        }
         let fallbackDates = Provider.entryDates(from: now, deadlines: [start, start, now - 10])
         check(
             fallbackDates.map { Beijing.relativeDay(now, now: $0) } == ["今天", "昨天", "前天", "12/31"],

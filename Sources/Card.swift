@@ -18,9 +18,13 @@ struct QuotaArc: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         guard fraction > 0 else { return path }
+        // Recompute both endpoints for every animation frame. The unsplit ring
+        // keeps its fixed start at twelve o'clock.
+        let sweep = span * min(1, fraction)
+        let first = span == 360 ? start : start + (span - sweep) / 2
         path.addArc(
             center: CGPoint(x: rect.midX, y: rect.midY), radius: min(rect.width, rect.height) / 2,
-            startAngle: .degrees(start), endAngle: .degrees(start + span * min(1, fraction)), clockwise: false)
+            startAngle: .degrees(first), endAngle: .degrees(first + sweep), clockwise: false)
         return path
     }
 }
