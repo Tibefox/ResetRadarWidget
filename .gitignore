@@ -1,0 +1,26 @@
+# Local build artifacts and per-installation key
+.build/
+DerivedData/
+*.app/
+*.appex/
+*.dSYM/
+*.xcarchive/
+LocalBridge.bin
+*.p12
+*.key
+*.mobileprovision
+.env
+.env.*
+
+# Xcode and macOS
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xcodeproj/project.xcworkspace/
+
+# Local verification, source captures and live previews
+/Research/
+/Previews/
+/Tests/*.txt
+/MenuPreview/PreviewApp.swift
+*.log
